@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s),app=$('#app'),TEMPO=4*3600;
 const DISC={1:'Língua Portuguesa',2:'Informática',3:'Conhecimentos Gerais',4:'Específicos'},PESO={1:1.5,2:1,3:1,4:2};
-const AREA=c=>/Pedagogo|Assistente|Psic/.test(c)?'Equipe multiprofissional':/Anos Iniciais/.test(c)?'Anos iniciais':/Língua|Artes|Física/.test(c)?'Linguagens':/Matem|Ciênc|Inform/.test(c)?'Exatas e Natureza':'Ciências Humanas';
+const AREA=c=>/Assistente Administrativo/.test(c)?'Administrativo':/Pedagogo|Assistente|Psic/.test(c)?'Equipe multiprofissional':/Anos Iniciais/.test(c)?'Anos iniciais':/Língua|Libras|Artes|Física/.test(c)?'Linguagens':/Matem|Ciênc|Inform/.test(c)?'Exatas e Natureza':'Ciências Humanas';
 const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem('es_'+k))??d}catch{return d}},gravar=(k,v)=>{try{localStorage.setItem('es_'+k,JSON.stringify(v))}catch{}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -60,7 +60,7 @@ function render(){
   const fracos=por.filter(([k,l])=>certas(l)/l.length<=.8);
   app.innerHTML=`<section class="hero" role="status"><h1>${pc}% de acertos</h1><p>${n} de ${todos.length} questões · ${pontos} de ${max} pontos · tempo: ${hora(TEMPO-S.resta)}</p><p>${libera?'Ótimo desempenho! O gabarito e os comentários foram liberados.':'Para liberar o gabarito, acerte acima de 80%. Você consegue!'}</p></section>
   <h2>Seu desempenho</h2><div class="grade">${por.map(([k,l])=>`<div class="card"><b>${DISC[k]}</b><br>${certas(l)}/${l.length}<br><progress max="${l.length}" value="${certas(l)}"></progress></div>`).join('')}</div>
-  ${fracos.length?`<h2>O que melhorar</h2><ul>${fracos.map(([k])=>`<li><b>${DISC[k]}:</b> ${dica[k]}</li>`).join('')}<li>Refaça o simulado: a ordem das questões e alternativas muda.</li></ul>`:''}
+  ${fracos.length?`<h2>O que melhorar</h2><ul>${fracos.map(([k])=>`<li><b>${DISC[k]}:</b> ${k==4&&AREA(d.cargo)=='Administrativo'?'revise atos administrativos, redação oficial, arquivologia, licitações (Lei 14.133), materiais e ética.':dica[k]}</li>`).join('')}<li>Refaça o simulado: a ordem das questões e alternativas muda.</li></ul>`:''}
   <p class="linha">${btn('gabarito',libera?'Ver gabarito e comentários':'Ver quais errei','','class="p"')}${n<todos.length?btn('erradas','Refazer só as erradas'):''}${S.treino?'':btn('refazer','Refazer')}${btn('historico','Meu desempenho')}${btn('inicio','Início')}</p>`;return;
  }
  if(tela=='gabarito'){
