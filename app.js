@@ -13,7 +13,7 @@ function aparencia(){const h=document.documentElement;h.dataset.tema=pref.tema;h
 const btn=(a,t,v='',x='')=>`<button data-a="${a}" data-v="${v}" ${x}>${t}</button>`;
 function ir(t){tela=t;render();scrollTo(0,0)}
 function cards(){
- const hist=ler('hist',{}),l=DADOS.map((d,i)=>[d,i]).filter(([d])=>(area=='Todas'||AREA(d.cargo)==area)&&d.cargo.toLowerCase().includes(busca.toLowerCase()));
+ const hist=ler('hist',{}),l=DADOS.map((d,i)=>[d,i]).filter(([d])=>(area=='Todas'||AREA(d.cargo)==area)&&d.cargo.toLowerCase().includes(busca.toLowerCase())).sort(([a],[b])=>a.cargo.localeCompare(b.cargo,'pt-BR'));
  $('#cards').innerHTML=l.map(([d,i])=>`<article class="card"><small>${AREA(d.cargo)}</small><h3>📘 ${d.cargo}</h3><p><small>${d.q.length} questões + discursiva${hist[d.cargo]!=null?` · última nota: ${hist[d.cargo]}%`:''}</small></p>
  <label>Disciplina <select id="d${i}"><option value="0">Prova completa</option>${Object.entries(DISC).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label><p>${btn('escolher','Fazer simulado',i,'class="p"')} ${btn('treinar','Modo treino',i)}</p></article>`).join('')||'<p>Nenhum cargo encontrado.</p>';
 }
