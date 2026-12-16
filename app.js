@@ -5,6 +5,7 @@ const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem('es_'+k))??d}catch{
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let S=ler('prova',null),tela='inicio',area='Todas',busca='',filtro='todas',pend=null,pref=ler('pref',{tema:matchMedia('(prefers-color-scheme:dark)').matches?'escuro':'claro',fonte:100,contraste:false});
+if(S?.cheia&&!S.fim){S=null;gravar('prova',null)}
 const hora=s=>[s/3600,s/60%60,s%60].map(n=>String(n|0).padStart(2,'0')).join(':');
 const Q=i=>DADOS[S.cargo].q[S.ordem[i].q];
 const salvar=()=>gravar('prova',S);
@@ -59,17 +60,30 @@ function render(){
  <details class="card"><summary>Prova discursiva (15 a 25 linhas)</summary><p style="white-space:pre-line">${esc(d.disc)}</p><textarea id="texto" rows="18" aria-label="Sua redação">${esc(S.texto)}</textarea></details>`;
 }
 const acoes={
- inicio:()=>ir('inicio'),tema:()=>{pref.tema=pref.tema=='claro'?'escuro':'claro';pref.contraste=false;aparencia()},contraste:()=>{pref.contraste=!pref.contraste;aparencia()},
+ inicio:()=>{if(tela=='prova'&&S.cheia)$('#sair').showModal();else ir('inicio')},tema:()=>{pref.tema=pref.tema=='claro'?'escuro':'claro';pref.contraste=false;aparencia()},contraste:()=>{pref.contraste=!pref.contraste;aparencia()},
  maior:()=>{pref.fonte=Math.min(150,pref.fonte+10);aparencia()},menor:()=>{pref.fonte=Math.max(80,pref.fonte-10);aparencia()},
  area:v=>{area=v;render()},escolher:v=>{pend=[+v,+$('#d'+v).value];$('#dlg').showModal()},
- comecar:()=>{$('#dlg').close();novo(...pend)},cheia:()=>{document.documentElement.requestFullscreen?.().catch(()=>{});acoes.comecar()},
+ comecar:()=>{if(document.fullscreenElement)document.exitFullscreen();$('#dlg').close();novo(...pend)},
+ cheia:()=>{$('#dlg').close();novo(...pend);if(document.fullscreenElement)marcarCheia();else document.documentElement.requestFullscreen?.().catch(()=>{})},
+ retornar:()=>{const volta=()=>$('#sair').close();document.documentElement.requestFullscreen().then(volta).catch(()=>{})},
+ abandonar:()=>{S=null;salvar();$('#sair').close();if(document.fullscreenElement)document.exitFullscreen();ir('inicio')},
+ confirmar:()=>{$('#fim').close();finalizar()},cancelar:()=>$('#fim').close(),
  continuar:()=>ir(S.fim?'resultado':'prova'),resp:v=>{S.r[S.i]=+v;salvar();render()},nav:v=>{S.i=+v;salvar();render()},
  marcar:()=>{S.marc[S.i]=!S.marc[S.i];salvar();render()},filtro:v=>{filtro=v;render()},
  ouvir:()=>{speechSynthesis.cancel();const q=Q(S.i),u=new SpeechSynthesisUtterance([q.t,q.e,...S.ordem[S.i].al.map((o,p)=>'ABCDE'[p]+'. '+q.a[o])].join('. '));u.lang='pt-BR';speechSynthesis.speak(u)},
- finalizar:()=>{const p=S.ordem.length-Object.keys(S.r).length;if(confirm(p?`Há ${p} questões em branco. Finalizar mesmo assim?`:'Finalizar a prova?'))finalizar()},
+ finalizar:()=>{const p=S.ordem.length-Object.keys(S.r).length;$('#fm').textContent=p?`Há ${p} questões em branco.`:'Todas as questões foram respondidas.';$('#fim').showModal()},
  gabarito:()=>{filtro='todas';ir('gabarito')},resultado:()=>ir('resultado'),refazer:()=>{const b=new Set(S.ordem.map((_,i)=>Q(i).b));pend=[S.cargo,b.size>1?0:[...b][0]];$('#dlg').showModal()}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)acoes[b.dataset.a](b.dataset.v)});
 document.addEventListener('input',e=>{if(e.target.id=='busca'){busca=e.target.value;cards()}if(e.target.id=='texto'){S.texto=e.target.value;salvar()}});
-setInterval(()=>{if(tela!='prova')return;S.resta=Math.max(0,S.resta-1);$('#tempo').textContent=hora(S.resta);salvar();if(!S.resta){alert('Tempo esgotado!');finalizar()}},1000);
+setInterval(()=>{if(tela!='prova')return;S.resta=Math.max(0,S.resta-1);$('#tempo').textContent=hora(S.resta);salvar();if(!S.resta){$('#fim').close();$('#sair').close();finalizar();alert('Tempo esgotado!')}},1000);
+function marcarCheia(){S.cheia=true;salvar()}
+const fora=()=>tela=='prova'&&S?.cheia&&!S.fim&&!document.fullscreenElement;
+document.addEventListener('fullscreenchange',()=>{
+ if(document.fullscreenElement){if(tela=='prova')marcarCheia();$('#sair').close()}
+ else if(fora()){$('#fim').close();$('#sair').showModal()}
+});
+$('#sair').addEventListener('cancel',e=>e.preventDefault());
+$('#sair').addEventListener('close',()=>setTimeout(()=>{if(fora()&&!$('#sair').open)$('#sair').showModal()},200));
+addEventListener('beforeunload',e=>{if(tela=='prova'&&S?.cheia){e.preventDefault();e.returnValue=''}});
 aparencia();render();
