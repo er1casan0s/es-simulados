@@ -14,3 +14,4 @@ button,a,input,select,textarea{font:inherit;color:inherit}button,nav a,input,sel
 .apoio{background:var(--s);border-radius:12px;padding:1rem}.enun{white-space:pre-line;font-weight:700}
 .ok{border:2px solid var(--ok)}.no{border:2px solid var(--no)}textarea{width:100%}footer{text-align:center;color:var(--m);font-size:.85rem}
 .pular{position:absolute;left:-999px}.pular:focus{left:1rem;background:var(--c)}
+button.ok{border:3px solid var(--ok)}button.no{border:3px solid var(--no)}svg{width:100%}
