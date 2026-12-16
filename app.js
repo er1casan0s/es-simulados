@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s),app=$('#app'),TEMPO=4*3600;
 const DISC={1:'Língua Portuguesa',2:'Informática',3:'Conhecimentos Gerais',4:'Específicos'},PESO={1:1.5,2:1,3:1,4:2};
-const AREA=c=>/Assistente Administrativo/.test(c)?'Administrativo':/Pedagogo|Assistente|Psic/.test(c)?'Equipe multiprofissional':/Anos Iniciais/.test(c)?'Anos iniciais':/Língua|Libras|Artes|Física/.test(c)?'Linguagens':/Matem|Ciênc|Inform/.test(c)?'Exatas e Natureza':'Ciências Humanas';
+const AREA=c=>/Infantil/.test(c)?'Educação Infantil':/Assistente Administrativo/.test(c)?'Administrativo':/Pedagogo|Assistente|Psic/.test(c)?'Equipe multiprofissional':/Anos Iniciais/.test(c)?'Anos iniciais':/Língua|Libras|Artes|Física/.test(c)?'Linguagens':/Matem|Ciênc|Inform/.test(c)?'Exatas e Natureza':'Ciências Humanas';
 const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem('es_'+k))??d}catch{return d}},gravar=(k,v)=>{try{localStorage.setItem('es_'+k,JSON.stringify(v))}catch{}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
